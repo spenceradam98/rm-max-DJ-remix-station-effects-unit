@@ -1,0 +1,17 @@
+Scene Station demo reel (124 BPM synthetic loop, host tempo)
+0:00  dry loop
+0:04  SCENE FX  HPF ECHO, knob swept up (echo time 1/2)
+0:12  dry
+0:15  SCENE FX  REVERB UP, knob swept up
+0:23  SCENE FX  SPIRAL UP
+0:31  SCENE FX  NOISE build
+0:39  dry
+0:43  ISOLATE FX  ISOLATOR: low and high killed gradually
+0:50  ISOLATE FX  TRANS/ROLL: mid chopped, high trans then roll
+0:58  X-PAD  SNARE repeats 1/2 -> 1/4 -> 1/8 beat, with ECHO
+1:06  X-PAD  ROLL on the track, 1/4 beat
+1:10  dry
+1:14  RELEASE FX  ECHO (lever pulled, then let go)
+1:17  RELEASE FX  VINYL BRAKE
+1:21  RELEASE FX  BACK SPIN
+1:25  dry
