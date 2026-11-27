@@ -31,7 +31,7 @@ static float loopSample (long long i)
 
 int main (int argc, char** argv)
 {
-    const char* path = argc > 1 ? argv[1] : "scene-station-demo.wav";
+    const char* path = argc > 1 ? argv[1] : "rm-max-demo.wav";
     Engine e;
     e.prepare (SR, 256);
     HostInfo host;

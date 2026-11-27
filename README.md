@@ -1,7 +1,7 @@
-# Scene Station
+# RM Max
 
 A software emulation of the **Pioneer DJ RMX-1000 Remix Station** DJ effects unit, as a VST3 insert
-effect (AU on macOS) and a Standalone app. Built with JUCE 8 and CMake. Scene Station is an
+effect (AU on macOS) and a Standalone app. Built with JUCE 8 and CMake. RM Max is an
 independent emulation of the unit's feature set and workflow; it is not affiliated with or endorsed
 by Pioneer DJ / AlphaTheta and uses none of their artwork or samples.
 
@@ -46,5 +46,5 @@ macOS builds are universal (Intel + Apple Silicon) for macOS 11 and later. The G
 workflow builds a macOS `.pkg` and a Windows `Setup.exe` on every push to `main` and publishes them
 as a Release.
 
-Screenshots: `cmake -B build -DSCENESTATION_BUILD_SNAPSHOTS=ON`, build, then
-`xvfb-run build/scenestation_snapshots_artefacts/Release/scenestation_snapshots docs/screenshots`.
+Screenshots: `cmake -B build -DRMMAX_BUILD_SNAPSHOTS=ON`, build, then
+`xvfb-run build/rmmax_snapshots_artefacts/Release/rmmax_snapshots docs/screenshots`.

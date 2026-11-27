@@ -1,4 +1,4 @@
-# Scene Station — design
+# RM Max — design
 
 A software emulation of the **Pioneer DJ RMX-1000 Remix Station** DJ effects unit, as a VST3
 (AU on macOS) insert effect and a Standalone app. "RTX-1000" was read as the RMX-1000: Pioneer never

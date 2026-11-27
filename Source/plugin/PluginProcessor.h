@@ -5,11 +5,11 @@
 #include "Engine.h"
 #include "Presets.h"
 
-class SceneStationProcessor : public juce::AudioProcessor, private juce::Timer
+class RmMaxProcessor : public juce::AudioProcessor, private juce::Timer
 {
 public:
-    SceneStationProcessor();
-    ~SceneStationProcessor() override;
+    RmMaxProcessor();
+    ~RmMaxProcessor() override;
 
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
     void releaseResources() override {}
@@ -72,5 +72,5 @@ private:
     int lastReleaseCount = 0;
     int currentProgram = 0;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SceneStationProcessor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (RmMaxProcessor)
 };

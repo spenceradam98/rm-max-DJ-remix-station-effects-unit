@@ -9,13 +9,13 @@ endif()
 if(MSVC)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")  # static CRT: no VC++ redist needed
 endif()
-project(SceneStation VERSION 0.1.0 LANGUAGES C CXX)
+project(RmMax VERSION 0.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # ---- Core engine (no JUCE dependency, unit-testable) ----
-add_library(scenestation_engine STATIC
+add_library(rmmax_engine STATIC
     Source/engine/Engine.cpp
     Source/engine/Tempo.cpp
     Source/engine/SceneFx.cpp
@@ -23,19 +23,19 @@ add_library(scenestation_engine STATIC
     Source/engine/XPad.cpp
     Source/engine/ReleaseFx.cpp
     Source/engine/Presets.cpp)
-target_include_directories(scenestation_engine PUBLIC Source/engine)
-set_target_properties(scenestation_engine PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(rmmax_engine PUBLIC Source/engine)
+set_target_properties(rmmax_engine PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-option(SCENESTATION_BUILD_TESTS "Build engine tests" ON)
-if(SCENESTATION_BUILD_TESTS)
-    add_executable(scenestation_tests tests/EngineTests.cpp)
-    target_link_libraries(scenestation_tests PRIVATE scenestation_engine)
+option(RMMAX_BUILD_TESTS "Build engine tests" ON)
+if(RMMAX_BUILD_TESTS)
+    add_executable(rmmax_tests tests/EngineTests.cpp)
+    target_link_libraries(rmmax_tests PRIVATE rmmax_engine)
     enable_testing()
-    add_test(NAME engine COMMAND scenestation_tests)
+    add_test(NAME engine COMMAND rmmax_tests)
 endif()
 
-option(SCENESTATION_BUILD_PLUGIN "Build the JUCE plugin" ON)
-if(NOT SCENESTATION_BUILD_PLUGIN)
+option(RMMAX_BUILD_PLUGIN "Build the JUCE plugin" ON)
+if(NOT RMMAX_BUILD_PLUGIN)
     return()
 endif()
 
@@ -53,18 +53,18 @@ else()
 endif()
 
 set(BRAND_NAME "YourBrand")
-set(PRODUCT_NAME "Scene Station")
+set(PRODUCT_NAME "RM Max")
 
-set(SCENESTATION_FORMATS VST3 Standalone)
+set(RMMAX_FORMATS VST3 Standalone)
 if(APPLE)
-    list(APPEND SCENESTATION_FORMATS AU)
+    list(APPEND RMMAX_FORMATS AU)
 endif()
 
-juce_add_plugin(SceneStation
+juce_add_plugin(RmMax
     COMPANY_NAME "${BRAND_NAME}"
     PLUGIN_MANUFACTURER_CODE Ybrd
-    PLUGIN_CODE Scst
-    FORMATS ${SCENESTATION_FORMATS}
+    PLUGIN_CODE Rmmx
+    FORMATS ${RMMAX_FORMATS}
     PRODUCT_NAME "${PRODUCT_NAME}"
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT TRUE
@@ -75,22 +75,22 @@ juce_add_plugin(SceneStation
     VST3_CATEGORIES Fx Delay Reverb
     AU_MAIN_TYPE kAudioUnitType_MusicEffect)
 
-set(SCENESTATION_PLUGIN_SOURCES
+set(RMMAX_PLUGIN_SOURCES
     Source/plugin/PluginProcessor.cpp
     Source/plugin/PluginEditor.cpp
     Source/plugin/Themes.cpp)
 
-target_sources(SceneStation PRIVATE ${SCENESTATION_PLUGIN_SOURCES})
+target_sources(RmMax PRIVATE ${RMMAX_PLUGIN_SOURCES})
 
-target_compile_definitions(SceneStation PUBLIC
+target_compile_definitions(RmMax PUBLIC
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0
     JUCE_DISPLAY_SPLASH_SCREEN=0)
 
-target_link_libraries(SceneStation
+target_link_libraries(RmMax
     PRIVATE
-        scenestation_engine
+        rmmax_engine
         juce::juce_audio_utils
     PUBLIC
         juce::juce_recommended_config_flags
@@ -98,11 +98,11 @@ target_link_libraries(SceneStation
         juce::juce_recommended_warning_flags)
 
 # ---- optional: UI screenshots (run under xvfb-run on a headless Linux box) ----
-option(SCENESTATION_BUILD_SNAPSHOTS "Build the UI screenshot tool" OFF)
-if(SCENESTATION_BUILD_SNAPSHOTS)
-    juce_add_console_app(scenestation_snapshots PRODUCT_NAME "Scene Station Snapshots")
-    target_sources(scenestation_snapshots PRIVATE tools/Snapshots.cpp ${SCENESTATION_PLUGIN_SOURCES})
-    target_compile_definitions(scenestation_snapshots PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JucePlugin_Name="Scene Station"
+option(RMMAX_BUILD_SNAPSHOTS "Build the UI screenshot tool" OFF)
+if(RMMAX_BUILD_SNAPSHOTS)
+    juce_add_console_app(rmmax_snapshots PRODUCT_NAME "RM Max Snapshots")
+    target_sources(rmmax_snapshots PRIVATE tools/Snapshots.cpp ${RMMAX_PLUGIN_SOURCES})
+    target_compile_definitions(rmmax_snapshots PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JucePlugin_Name="RM Max"
         JUCE_STANDALONE_APPLICATION=1)
-    target_link_libraries(scenestation_snapshots PRIVATE scenestation_engine juce::juce_audio_utils juce::juce_recommended_config_flags)
+    target_link_libraries(rmmax_snapshots PRIVATE rmmax_engine juce::juce_audio_utils juce::juce_recommended_config_flags)
 endif()

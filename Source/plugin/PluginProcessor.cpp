@@ -37,7 +37,7 @@ enum MidiNote
 enum MidiCc { ccOutput = 0, ccLow, ccMid, ccHi, ccXLevel, ccPitch, ccXPos, ccScene, ccSub1, ccSub2, ccLever };
 }
 
-AudioProcessorValueTreeState::ParameterLayout SceneStationProcessor::createLayout()
+AudioProcessorValueTreeState::ParameterLayout RmMaxProcessor::createLayout()
 {
     std::vector<std::unique_ptr<RangedAudioParameter>> p;
     auto db = [] (float v, int) { return (v > 0 ? "+" : "") + String (v, 1) + " dB"; };
@@ -95,19 +95,19 @@ AudioProcessorValueTreeState::ParameterLayout SceneStationProcessor::createLayou
     return { p.begin(), p.end() };
 }
 
-SceneStationProcessor::SceneStationProcessor()
+RmMaxProcessor::RmMaxProcessor()
     : AudioProcessor (BusesProperties()
                           .withInput ("Input", AudioChannelSet::stereo(), true)
                           .withOutput ("Output", AudioChannelSet::stereo(), true)),
-      apvts (*this, nullptr, "SceneStation", createLayout())
+      apvts (*this, nullptr, "RmMax", createLayout())
 {
     formats.registerBasicFormats();
     startTimerHz (30);
 }
 
-SceneStationProcessor::~SceneStationProcessor() { stopTimer(); }
+RmMaxProcessor::~RmMaxProcessor() { stopTimer(); }
 
-bool SceneStationProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
+bool RmMaxProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
     const auto out = layouts.getMainOutputChannelSet(), in = layouts.getMainInputChannelSet();
     const bool okOut = out == AudioChannelSet::mono() || out == AudioChannelSet::stereo();
@@ -115,7 +115,7 @@ bool SceneStationProcessor::isBusesLayoutSupported (const BusesLayout& layouts) 
     return okOut && okIn;
 }
 
-void SceneStationProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
+void RmMaxProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     engine.setParams (readParams());
     engine.prepare (sampleRate, samplesPerBlock);
@@ -123,7 +123,7 @@ void SceneStationProcessor::prepareToPlay (double sampleRate, int samplesPerBloc
     for (int d = 0; d < ss::kNumDrums; ++d) engine.setSample (d, liveSamples[(size_t) d]);
 }
 
-ss::Params SceneStationProcessor::readParams() const
+ss::Params RmMaxProcessor::readParams() const
 {
     auto v = [this] (const char* id) { return (double) apvts.getRawParameterValue (id)->load(); };
     auto b = [&] (const char* id) { return v (id) > 0.5; };
@@ -154,7 +154,7 @@ ss::Params SceneStationProcessor::readParams() const
     return p;
 }
 
-void SceneStationProcessor::setParam (const String& id, float value)
+void RmMaxProcessor::setParam (const String& id, float value)
 {
     if (auto* prm = apvts.getParameter (id))
     {
@@ -164,9 +164,9 @@ void SceneStationProcessor::setParam (const String& id, float value)
     }
 }
 
-void SceneStationProcessor::toggleParam (const String& id) { setParam (id, getParam (id) > 0.5f ? 0.0f : 1.0f); }
+void RmMaxProcessor::toggleParam (const String& id) { setParam (id, getParam (id) > 0.5f ? 0.0f : 1.0f); }
 
-void SceneStationProcessor::postEvent (ss::EventType type, int arg)
+void RmMaxProcessor::postEvent (ss::EventType type, int arg)
 {
     const auto scope = fifo.write (1);
     if (scope.blockSize1 > 0) events[(size_t) scope.startIndex1] = { type, arg };
@@ -175,7 +175,7 @@ void SceneStationProcessor::postEvent (ss::EventType type, int arg)
 }
 
 // ---------------------------------------------------------------- MIDI
-void SceneStationProcessor::handleMidiNote (int note, bool on, int)
+void RmMaxProcessor::handleMidiNote (int note, bool on, int)
 {
     // GM drum notes also play the pads, so a keyboard or drum track can fire them
     if (on)
@@ -221,7 +221,7 @@ void SceneStationProcessor::handleMidiNote (int note, bool on, int)
     else if (note >= nReleaseFirst && note < nReleaseFirst + 3) setParam ("release", (float) (note - nReleaseFirst));
 }
 
-void SceneStationProcessor::handleMidiCc (int cc, int value)
+void RmMaxProcessor::handleMidiCc (int cc, int value)
 {
     const float u = (float) value / 127.0f;
     const float bipolar = value == 64 ? 0.0f : jlimit (-1.0f, 1.0f, (float) (value - 64) / 63.0f);
@@ -242,7 +242,7 @@ void SceneStationProcessor::handleMidiCc (int cc, int value)
     }
 }
 
-void SceneStationProcessor::handleMidi (const MidiBuffer& midi)
+void RmMaxProcessor::handleMidi (const MidiBuffer& midi)
 {
     const int ch = (int) getParam ("midiCh");
     for (const auto meta : midi)
@@ -256,7 +256,7 @@ void SceneStationProcessor::handleMidi (const MidiBuffer& midi)
 }
 
 // ---------------------------------------------------------------- audio
-void SceneStationProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer& midi)
+void RmMaxProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer& midi)
 {
     ScopedNoDenormals noDenormals;
 
@@ -292,7 +292,7 @@ void SceneStationProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer
     engine.process (buffer.getArrayOfReadPointers(), inCh, buffer.getArrayOfWritePointers(), std::min (outCh, 2), buffer.getNumSamples(), host);
 }
 
-void SceneStationProcessor::timerCallback()
+void RmMaxProcessor::timerCallback()
 {
     // Returning the RELEASE FX lever switches off the SCENE, ISOLATE and X-PAD effects, as on the unit.
     const int rc = engine.getStatus().releaseCount.load();
@@ -312,7 +312,7 @@ void SceneStationProcessor::timerCallback()
 }
 
 // ---------------------------------------------------------------- BANK samples
-String SceneStationProcessor::loadSample (int drum, const File& file)
+String RmMaxProcessor::loadSample (int drum, const File& file)
 {
     if (drum < 0 || drum >= ss::kNumDrums) return "No such pad";
     std::shared_ptr<const ss::Sample> s;
@@ -344,15 +344,15 @@ String SceneStationProcessor::loadSample (int drum, const File& file)
 }
 
 // ---------------------------------------------------------------- programs + state
-int SceneStationProcessor::getNumPrograms() { return (int) ss::factoryPresets().size(); }
+int RmMaxProcessor::getNumPrograms() { return (int) ss::factoryPresets().size(); }
 
-const String SceneStationProcessor::getProgramName (int index)
+const String RmMaxProcessor::getProgramName (int index)
 {
     const auto& ps = ss::factoryPresets();
     return isPositiveAndBelow (index, (int) ps.size()) ? String (ps[(size_t) index].name) : String();
 }
 
-void SceneStationProcessor::setCurrentProgram (int index)
+void RmMaxProcessor::setCurrentProgram (int index)
 {
     const auto& ps = ss::factoryPresets();
     if (! isPositiveAndBelow (index, (int) ps.size())) return;
@@ -378,7 +378,7 @@ void SceneStationProcessor::setCurrentProgram (int index)
     setParam ("lever", 0);
 }
 
-void SceneStationProcessor::getStateInformation (MemoryBlock& destData)
+void RmMaxProcessor::getStateInformation (MemoryBlock& destData)
 {
     auto state = apvts.copyState();
     state.setProperty ("program", currentProgram, nullptr);
@@ -388,7 +388,7 @@ void SceneStationProcessor::getStateInformation (MemoryBlock& destData)
     if (auto xml = state.createXml()) copyXmlToBinary (*xml, destData);
 }
 
-void SceneStationProcessor::setStateInformation (const void* data, int sizeInBytes)
+void RmMaxProcessor::setStateInformation (const void* data, int sizeInBytes)
 {
     if (auto xml = getXmlFromBinary (data, sizeInBytes))
         if (xml->hasTagName (apvts.state.getType()))
@@ -409,6 +409,6 @@ void SceneStationProcessor::setStateInformation (const void* data, int sizeInByt
         }
 }
 
-AudioProcessorEditor* SceneStationProcessor::createEditor() { return new SceneStationEditor (*this); }
+AudioProcessorEditor* RmMaxProcessor::createEditor() { return new RmMaxEditor (*this); }
 
-AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new SceneStationProcessor(); }
+AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new RmMaxProcessor(); }

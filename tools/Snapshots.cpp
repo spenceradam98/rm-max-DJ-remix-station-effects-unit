@@ -1,6 +1,6 @@
 // Renders the editor in every theme to PNG files (for the docs), plus a themes.png overview.
-// Build with -DSCENESTATION_BUILD_SNAPSHOTS=ON; on Linux run under a display (e.g. xvfb-run).
-// Usage: scenestation_snapshots <out-dir>
+// Build with -DRMMAX_BUILD_SNAPSHOTS=ON; on Linux run under a display (e.g. xvfb-run).
+// Usage: rmmax_snapshots <out-dir>
 #include "../Source/plugin/PluginProcessor.h"
 #include "../Source/plugin/PluginEditor.h"
 
@@ -9,7 +9,7 @@ int main (int argc, char** argv)
     juce::ScopedJuceInitialiser_GUI gui;
     const juce::File dir (argc > 1 ? juce::File::getCurrentWorkingDirectory().getChildFile (argv[1]) : juce::File::getCurrentWorkingDirectory());
     dir.createDirectory();
-    SceneStationProcessor proc;
+    RmMaxProcessor proc;
     proc.setCurrentProgram (6);   // Dub Breakdown: echo + cut/add + release echo
     proc.prepareToPlay (48000, 512);
     // put the panel in a playing state: knobs turned, overdub running, strip touched
@@ -50,8 +50,8 @@ int main (int argc, char** argv)
     {
         proc.themeName = allThemes()[(size_t) t].name;
         proc.uiScale = 1.0f;
-        std::unique_ptr<SceneStationEditor> ed (dynamic_cast<SceneStationEditor*> (proc.createEditor()));
-        ed->setSize (SceneStationContent::W, SceneStationContent::H);
+        std::unique_ptr<RmMaxEditor> ed (dynamic_cast<RmMaxEditor*> (proc.createEditor()));
+        ed->setSize (RmMaxContent::W, RmMaxContent::H);
         ed->getContent().refresh();
         auto img = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
         write (img, juce::String (t) + "_" + proc.themeName.removeCharacters (" ") + ".png");
@@ -59,7 +59,7 @@ int main (int argc, char** argv)
     }
 
     // overview: two columns at half size
-    const int w = SceneStationContent::W / 2, h = SceneStationContent::H / 2, gap = 8;
+    const int w = RmMaxContent::W / 2, h = RmMaxContent::H / 2, gap = 8;
     const int rows = ((int) shots.size() + 1) / 2;
     juce::Image all (juce::Image::RGB, 2 * w + 3 * gap, rows * h + (rows + 1) * gap, true);
     juce::Graphics g (all);

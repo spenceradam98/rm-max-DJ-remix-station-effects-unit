@@ -8,7 +8,7 @@
 class XPadStrip : public juce::Component, public juce::SettableTooltipClient
 {
 public:
-    explicit XPadStrip (SceneStationProcessor& p) : proc (p) {}
+    explicit XPadStrip (RmMaxProcessor& p) : proc (p) {}
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
     void mouseDrag (const juce::MouseEvent&) override;
@@ -17,7 +17,7 @@ public:
 
 private:
     void setPos (const juce::MouseEvent&);
-    SceneStationProcessor& proc;
+    RmMaxProcessor& proc;
     bool touching = false;
 };
 
@@ -25,7 +25,7 @@ private:
 class ReleaseLever : public juce::Component, public juce::SettableTooltipClient
 {
 public:
-    explicit ReleaseLever (SceneStationProcessor& p) : proc (p) {}
+    explicit ReleaseLever (RmMaxProcessor& p) : proc (p) {}
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
     void mouseDrag (const juce::MouseEvent&) override;
@@ -34,16 +34,16 @@ public:
 
 private:
     juce::Rectangle<float> slot() const;
-    SceneStationProcessor& proc;
+    RmMaxProcessor& proc;
     float grabOffset = 0;
 };
 
-class SceneStationContent : public juce::Component, private juce::Timer
+class RmMaxContent : public juce::Component, private juce::Timer
 {
 public:
     static constexpr int W = 1200, H = 700;
-    explicit SceneStationContent (SceneStationProcessor&);
-    ~SceneStationContent() override;
+    explicit RmMaxContent (RmMaxProcessor&);
+    ~RmMaxContent() override;
     void paint (juce::Graphics&) override;
     void resized() override;
     std::function<void (float)> onScaleChange;
@@ -68,7 +68,7 @@ private:
     void drawOverdub (juce::Graphics&, juce::Rectangle<float>);
     void showBankMenu();
 
-    SceneStationProcessor& proc;
+    RmMaxProcessor& proc;
     StationLookAndFeel lnf;
     std::vector<std::unique_ptr<Knob>> knobs;
     std::vector<std::unique_ptr<juce::TextButton>> buttons;
@@ -96,18 +96,18 @@ private:
     std::array<int, ss::kNumDrums> lastHits {};
     std::array<int, ss::kNumDrums> flashFrames {};
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SceneStationContent)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (RmMaxContent)
 };
 
-class SceneStationEditor : public juce::AudioProcessorEditor
+class RmMaxEditor : public juce::AudioProcessorEditor
 {
 public:
-    explicit SceneStationEditor (SceneStationProcessor&);
+    explicit RmMaxEditor (RmMaxProcessor&);
     void resized() override;
-    SceneStationContent& getContent() { return content; }
+    RmMaxContent& getContent() { return content; }
 
 private:
-    SceneStationProcessor& proc;
-    SceneStationContent content;
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SceneStationEditor)
+    RmMaxProcessor& proc;
+    RmMaxContent content;
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (RmMaxEditor)
 };

@@ -1,4 +1,4 @@
-// Small DSP building blocks for Scene Station. Plain C++17, scalar, no JUCE.
+// Small DSP building blocks for RM Max. Plain C++17, scalar, no JUCE.
 #pragma once
 
 #include <algorithm>

@@ -1,4 +1,4 @@
-// Scene Station engine: routes the input and the X-PAD through ISOLATE -> SCENE -> RELEASE FX,
+// RM Max engine: routes the input and the X-PAD through ISOLATE -> SCENE -> RELEASE FX,
 // following the FX SOURCE buttons, with the BPM clock driving every tempo-synced part.
 // Plain C++17, no JUCE, so it can be unit tested.
 #pragma once

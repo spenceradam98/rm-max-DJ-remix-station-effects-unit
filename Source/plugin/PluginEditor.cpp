@@ -128,7 +128,7 @@ void ReleaseLever::mouseUp (const MouseEvent&)
 }
 
 // ============================================================================ content
-SceneStationContent::Knob& SceneStationContent::addKnob (const String& id, const String& label, bool bipolar, bool big)
+RmMaxContent::Knob& RmMaxContent::addKnob (const String& id, const String& label, bool bipolar, bool big)
 {
     auto k = std::make_unique<Knob>();
     k->label = label;
@@ -145,7 +145,7 @@ SceneStationContent::Knob& SceneStationContent::addKnob (const String& id, const
     return *knobs.back();
 }
 
-TextButton& SceneStationContent::addButton (const String& text, Colour led, bool pad)
+TextButton& RmMaxContent::addButton (const String& text, Colour led, bool pad)
 {
     auto b = std::make_unique<TextButton> (text);
     b->getProperties().set ("led", (int64) led.getARGB());
@@ -155,13 +155,13 @@ TextButton& SceneStationContent::addButton (const String& text, Colour led, bool
     return *buttons.back();
 }
 
-void SceneStationContent::attachToggle (TextButton& b, const String& id)
+void RmMaxContent::attachToggle (TextButton& b, const String& id)
 {
     b.setClickingTogglesState (true);
     buttonAttachments.push_back (std::make_unique<AudioProcessorValueTreeState::ButtonAttachment> (proc.apvts, id, b));
 }
 
-SceneStationContent::SceneStationContent (SceneStationProcessor& p) : proc (p), strip (p), lever (p)
+RmMaxContent::RmMaxContent (RmMaxProcessor& p) : proc (p), strip (p), lever (p)
 {
     setLookAndFeel (&lnf);
     lnf.setTheme (themeByName (proc.themeName));
@@ -323,9 +323,9 @@ SceneStationContent::SceneStationContent (SceneStationProcessor& p) : proc (p), 
     startTimerHz (30);
 }
 
-SceneStationContent::~SceneStationContent() { setLookAndFeel (nullptr); }
+RmMaxContent::~RmMaxContent() { setLookAndFeel (nullptr); }
 
-void SceneStationContent::applyTheme (const String& name)
+void RmMaxContent::applyTheme (const String& name)
 {
     lnf.setTheme (themeByName (name));
     proc.themeName = lnf.theme().name;
@@ -333,7 +333,7 @@ void SceneStationContent::applyTheme (const String& name)
     repaint();
 }
 
-void SceneStationContent::showBankMenu()
+void RmMaxContent::showBankMenu()
 {
     PopupMenu m;
     for (int d = 0; d < ss::kNumDrums; ++d)
@@ -358,7 +358,7 @@ void SceneStationContent::showBankMenu()
     });
 }
 
-void SceneStationContent::timerCallback()
+void RmMaxContent::timerCallback()
 {
     const auto& st = proc.getStatus();
     const int scene = (int) proc.getParam ("scene");
@@ -418,7 +418,7 @@ void SceneStationContent::timerCallback()
 }
 
 // ---------------------------------------------------------------- layout
-void SceneStationContent::resized()
+void RmMaxContent::resized()
 {
     auto place = [] (Component& c, int x, int y, int w, int h) { c.setBounds (x, y, w, h); };
     header = { 0, 0, W, 52 };
@@ -505,7 +505,7 @@ void SceneStationContent::resized()
 }
 
 // ---------------------------------------------------------------- painting
-void SceneStationContent::drawKnobLabel (Graphics& g, const Knob& k, const String& text)
+void RmMaxContent::drawKnobLabel (Graphics& g, const Knob& k, const String& text)
 {
     const auto& t = lnf.theme();
     auto b = k.slider.getBounds();
@@ -514,7 +514,7 @@ void SceneStationContent::drawKnobLabel (Graphics& g, const Knob& k, const Strin
     g.drawFittedText (text, b.getX() - 30, b.getBottom() - 2, b.getWidth() + 60, 16, Justification::centred, 1);
 }
 
-void SceneStationContent::drawMeter (Graphics& g, Rectangle<float> r, float peak)
+void RmMaxContent::drawMeter (Graphics& g, Rectangle<float> r, float peak)
 {
     const auto& t = lnf.theme();
     g.setColour (Colours::black.withAlpha (t.finish == Theme::Flat ? 0.12f : 0.5f));
@@ -532,7 +532,7 @@ void SceneStationContent::drawMeter (Graphics& g, Rectangle<float> r, float peak
     }
 }
 
-void SceneStationContent::drawBpm (Graphics& g, Rectangle<float> r)
+void RmMaxContent::drawBpm (Graphics& g, Rectangle<float> r)
 {
     const auto& t = lnf.theme();
     const auto& st = proc.getStatus();
@@ -565,7 +565,7 @@ void SceneStationContent::drawBpm (Graphics& g, Rectangle<float> r)
     }
 }
 
-void SceneStationContent::drawOverdub (Graphics& g, Rectangle<float> r)
+void RmMaxContent::drawOverdub (Graphics& g, Rectangle<float> r)
 {
     const auto& t = lnf.theme();
     const auto& st = proc.getStatus();
@@ -598,7 +598,7 @@ void SceneStationContent::drawOverdub (Graphics& g, Rectangle<float> r)
     }
 }
 
-void SceneStationContent::paint (Graphics& g)
+void RmMaxContent::paint (Graphics& g)
 {
     const auto& t = lnf.theme();
     g.fillAll (t.bg);
@@ -615,7 +615,7 @@ void SceneStationContent::paint (Graphics& g)
     const Colour headText = darkBg ? Colour (0xffeef1f5) : Colour (0xff15171a), headDim = headText.withAlpha (0.55f);
     g.setColour (headText);
     g.setFont (Font (FontOptions (22.0f, Font::bold)).withExtraKerningFactor (0.18f));
-    g.drawText ("SCENE STATION", 18, 10, 280, 32, Justification::centredLeft);
+    g.drawText ("RM MAX", 18, 10, 280, 32, Justification::centredLeft);
     g.setColour (headDim);
     g.setFont (Font (FontOptions (11.0f)).withExtraKerningFactor (0.1f));
     g.drawText ("REMIX STATION EFFECTS", 18, 34, 280, 14, Justification::centredLeft);
@@ -670,23 +670,23 @@ void SceneStationContent::paint (Graphics& g)
 }
 
 // ============================================================================ editor
-SceneStationEditor::SceneStationEditor (SceneStationProcessor& p) : AudioProcessorEditor (&p), proc (p), content (p)
+RmMaxEditor::RmMaxEditor (RmMaxProcessor& p) : AudioProcessorEditor (&p), proc (p), content (p)
 {
     addAndMakeVisible (content);
     content.onScaleChange = [this] (float s) {
         proc.uiScale = s;
-        setSize (roundToInt (SceneStationContent::W * s), roundToInt (SceneStationContent::H * s));
+        setSize (roundToInt (RmMaxContent::W * s), roundToInt (RmMaxContent::H * s));
     };
     setResizable (true, true);
-    setResizeLimits (SceneStationContent::W / 2, SceneStationContent::H / 2, SceneStationContent::W * 2, SceneStationContent::H * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) SceneStationContent::W / SceneStationContent::H);
-    setSize (roundToInt (SceneStationContent::W * proc.uiScale), roundToInt (SceneStationContent::H * proc.uiScale));
+    setResizeLimits (RmMaxContent::W / 2, RmMaxContent::H / 2, RmMaxContent::W * 2, RmMaxContent::H * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) RmMaxContent::W / RmMaxContent::H);
+    setSize (roundToInt (RmMaxContent::W * proc.uiScale), roundToInt (RmMaxContent::H * proc.uiScale));
 }
 
-void SceneStationEditor::resized()
+void RmMaxEditor::resized()
 {
-    const float s = (float) getWidth() / (float) SceneStationContent::W;
+    const float s = (float) getWidth() / (float) RmMaxContent::W;
     content.setTransform (AffineTransform::scale (s));
-    content.setBounds (0, 0, SceneStationContent::W, SceneStationContent::H);
+    content.setBounds (0, 0, RmMaxContent::W, RmMaxContent::H);
     proc.uiScale = s;
 }

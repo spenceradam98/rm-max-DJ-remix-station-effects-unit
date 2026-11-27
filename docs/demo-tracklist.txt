@@ -1,4 +1,4 @@
-Scene Station demo reel (124 BPM synthetic loop, host tempo)
+RM Max demo reel (124 BPM synthetic loop, host tempo)
 0:00  dry loop
 0:04  SCENE FX  HPF ECHO, knob swept up (echo time 1/2)
 0:12  dry

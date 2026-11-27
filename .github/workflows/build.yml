@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 env:
-  NAME: SceneStation
+  NAME: RmMax
 
 concurrency:
   group: build-${{ github.sha }}

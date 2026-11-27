@@ -1,4 +1,4 @@
-// Every control on the Scene Station panel, as plain values the engine reads once per block.
+// Every control on the RM Max panel, as plain values the engine reads once per block.
 #pragma once
 
 #include <array>
